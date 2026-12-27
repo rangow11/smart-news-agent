@@ -173,36 +173,9 @@ async function addSource(){
   $('newSourceName').value='';$('newSourceUrl').value='';await loadSources();
  }catch(e){$('sourceMessage').textContent=e.message}
 }
-let notificationBaseline=null, notificationTimer=null;
-async function pollBrowserNotifications(){
- if(!('Notification' in window)||Notification.permission!=='granted')return;
- try{
-  const p=new URLSearchParams({sort:'newest',limit:'100',offset:'0'});
-  const data=await api('/api/reports?'+p);
-  if(!data.reports.length)return;
-  const stamps=data.reports.map(r=>r.fetched_at).filter(Boolean).sort();
-  const stamp=stamps[stamps.length-1]||data.reports[0].published_at;
-  if(!notificationBaseline){notificationBaseline=stamp;return}
-  const fresh=data.reports.filter(r=>(r.fetched_at||r.published_at)>notificationBaseline);
-  if(fresh.length){
-   const newest=fresh.reduce((a,b)=>(a.total_score||0)>=(b.total_score||0)?a:b);
-   const notice=new Notification('عامل خبری هوشمند | '+fresh.length+' خبر تازه',{body:newest.title,tag:'smart-news-'+newest.id});
-   notice.onclick=()=>{window.focus();notice.close()};
-   notificationBaseline=stamp;
-  }
- }catch(e){console.warn('notification poll failed',e)}
-}
-function startBrowserNotifications(){
- if(!('Notification' in window)||Notification.permission!=='granted'||notificationTimer)return;
- notificationBaseline=null;pollBrowserNotifications();
- notificationTimer=setInterval(pollBrowserNotifications,900000);
-}
 async function setupNotifications(){
  try{
-  if('Notification' in window){
-   const permission=await Notification.requestPermission();
-   $('notificationState').textContent=permission==='granted'?'اعلان مرورگر فعال شد.':'اجازه اعلان مرورگر داده نشد.';
-  }else $('notificationState').textContent='این مرورگر از اعلان بومی پشتیبانی نمی‌کند.';
+  $('notificationState').textContent='مدیریت اعلان‌های ntfy';
   let current=await api('/api/notifications');
   if(!current.topic){
    const bytes=new Uint8Array(18);crypto.getRandomValues(bytes);
@@ -214,8 +187,6 @@ async function setupNotifications(){
   const a=el('a','','باز کردن صفحه اشتراک ntfy');a.href=url;a.target='_blank';a.rel='noopener noreferrer';$('ntfyInfo').append(a);
   const copy=el('button','','کپی موضوع');copy.onclick=()=>navigator.clipboard.writeText(current.topic);$('ntfyInfo').append(copy);
   $('ntfyInfo').append(el('div','sub','برای اعلان روی موبایل، برنامه ntfy را نصب کنید و همین موضوع را Subscribe کنید. هر خبر تازه با امتیاز ۸۵ به بالا اعلان جداگانه دارد؛ لمس اعلان صفحه همان خبر را در داشبورد باز می‌کند.'));
-  if(notificationTimer)clearInterval(notificationTimer);
-  notificationTimer=null;startBrowserNotifications();
  }catch(e){$('notificationState').textContent='خطا: '+e.message}
 }
 $('addSource').onclick=addSource;
@@ -254,5 +225,5 @@ async function saveRunSettings(){
 $('saveRunSettings').onclick=saveRunSettings;
 
 let timer; $("q").oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>load(),350)};
-loadSources();setNewsView(false);loadRunSettings();startBrowserNotifications();
+loadSources();setNewsView(false);loadRunSettings();
 </script></body></html>
