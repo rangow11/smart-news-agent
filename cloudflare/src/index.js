@@ -240,15 +240,15 @@ export default {
         return json({
           run_interval_minutes: Number(rows[0]?.setting_value || 30),
           last_run_at: lastRun[0]?.state_value || null,
-          scheduler_tick_minutes: 5
+          scheduler_tick_minutes: 30
         });
       }
       if (url.pathname === "/api/settings" && request.method === "POST") {
         await ensureNotificationSchema(sql);
         const body = await request.json();
         const interval = Number(body.run_interval_minutes);
-        if (!Number.isInteger(interval) || interval < 5 || interval > 1440 || interval % 5 !== 0) {
-          return json({ error: "invalid_run_interval", message: "فاصله باید مضربی از ۵ و بین ۵ تا ۱۴۴۰ دقیقه باشد." }, 400);
+        if (!Number.isInteger(interval) || interval < 30 || interval > 1440 || interval % 30 !== 0) {
+          return json({ error: "invalid_run_interval", message: "فاصله باید مضربی از ۳۰ و بین ۳۰ تا ۱۴۴۰ دقیقه باشد." }, 400);
         }
         await sql`
           INSERT INTO agent_settings (setting_key, setting_value)
@@ -256,7 +256,7 @@ export default {
           ON CONFLICT (setting_key) DO UPDATE
           SET setting_value = EXCLUDED.setting_value, updated_at = NOW()
         `;
-        return json({ run_interval_minutes: interval, scheduler_tick_minutes: 5, saved: true });
+        return json({ run_interval_minutes: interval, scheduler_tick_minutes: 30, saved: true });
       }
 
       const sourceMatch = url.pathname.match(/^\/api\/sources\/(\d+)$/);
