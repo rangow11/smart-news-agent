@@ -71,10 +71,10 @@ a{color:#82c7ff;text-decoration:none}.actions{display:flex;gap:7px;flex-wrap:wra
 </section>
 <section id="settings-panel" class="panel tab-hidden">
  <h3>تنظیمات اجرای عامل خبری</h3>
- <div class="sub">برنامه هوشمند پیش‌فرض: از ۶ تا ۱۴ هر نیم ساعت، از ۱۴ تا ۲۳ هر ساعت و از ۲۳ تا ۶ بدون اجرا. مقدار ۳۰ دقیقه همین برنامه را فعال می‌کند؛ هر مقدار دیگر، حالت آزمایشی با فاصله انتخابی را در بازه ۶ تا ۲۳ فعال می‌کند.</div>
+ <div class="sub">برنامه هوشمند پیش‌فرض: از ۶ تا ۱۴ هر نیم ساعت، از ۱۴ تا ۲۳ هر ساعت و از ۲۳ تا ۶ بدون اجرا. مقدار ۳۰ دقیقه همین برنامه را فعال می‌کند؛ حالت آزمایشی نیز با گام‌های ۳۰ دقیقه‌ای و در بازه ۶ تا ۲۳ اجرا می‌شود.</div>
  <div class="row" style="margin-top:12px">
   <label class="sub">فاصله آزمایشی (دقیقه؛ ۳۰ = برنامه هوشمند)
-   <input id="runIntervalMinutes" type="number" min="5" max="1440" step="5" value="30" style="width:130px">
+   <input id="runIntervalMinutes" type="number" min="30" max="1440" step="30" value="30" style="width:130px">
   </label>
   <button id="saveRunSettings">ذخیره تنظیمات</button>
  </div>
@@ -195,7 +195,7 @@ async function pollBrowserNotifications(){
 function startBrowserNotifications(){
  if(!('Notification' in window)||Notification.permission!=='granted'||notificationTimer)return;
  notificationBaseline=null;pollBrowserNotifications();
- notificationTimer=setInterval(pollBrowserNotifications,120000);
+ notificationTimer=setInterval(pollBrowserNotifications,900000);
 }
 async function setupNotifications(){
  try{
@@ -243,8 +243,8 @@ async function loadRunSettings(){
 }
 async function saveRunSettings(){
  const value=Number($('runIntervalMinutes').value);
- if(!Number.isInteger(value)||value<5||value>1440||value%5!==0){
-  $('runSettingsMessage').textContent='عدد باید مضربی از ۵ و بین ۵ تا ۱۴۴۰ دقیقه باشد.';return;
+ if(!Number.isInteger(value)||value<30||value>1440||value%30!==0){
+  $('runSettingsMessage').textContent='عدد باید مضربی از ۳۰ و بین ۳۰ تا ۱۴۴۰ دقیقه باشد.';return;
  }
  try{
   const data=await api('/api/settings',{method:'POST',body:JSON.stringify({run_interval_minutes:value})});
